@@ -1,0 +1,733 @@
+<style>
+  /* Dark from the first paint: app.css and Gradio's own styles arrive later, and until then the page is white.
+     Gradio's page template paints `body` from --bg (white unless the OS prefers dark), hence the overrides. */
+  :root { color-scheme: dark; --bg: #000000; --bg-dark: #000000; --col: #f4f4f4; --col-dark: #f4f4f4; }
+  html, body, gradio-app, .gradio-container { background: #000000 !important; }
+  .vw-viewer-frame { background: #000000; color-scheme: dark; }
+</style>
+
+<script>
+  (() => {
+    const FAVICON_URL = "https://www.ibm.com/content/dam/adobe-cms/default-images/icon-512x512.png";
+    const setFavicon = () => {
+      let icon = document.querySelector("link[rel*='icon']");
+      if (!icon) {
+        icon = document.createElement("link");
+        icon.rel = "icon";
+        document.head.appendChild(icon);
+      }
+      icon.type = "image/png";
+      icon.href = FAVICON_URL;
+    };
+    if (document.head) setFavicon(); else document.addEventListener("DOMContentLoaded", setFavicon, { once: true });
+  })();
+</script>
+<script>
+  // The app is dark only (near-black, see app.css): keep Gradio's `dark` class
+  // on <body> (or on the embed's parent) whatever the OS prefers.
+  (() => {
+    const keepDark = (el) => {
+      if (el && !el.classList.contains("dark")) el.classList.add("dark");
+    };
+    const watch = (el) => {
+      if (!el) return;
+      keepDark(el);
+      new MutationObserver(() => keepDark(el)).observe(el, { attributes: true, attributeFilter: ["class"] });
+    };
+    const start = () => {
+      watch(document.body);
+      document.querySelectorAll("gradio-app").forEach((app) => watch(app.parentElement));
+    };
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, { once: true });
+  })();
+</script>
+<script>
+  (() => {
+    const AC_ROOT = "<doclang>";
+    const ALIASES = {
+      text: "ocr",
+      read: "ocr",
+      reading: "ocr",
+      ocr_text: "ocr",
+      regions: "layout",
+      boxes: "layout",
+      order: "layout",
+      reading_order: "layout",
+      tables: "table",
+      otsl: "table",
+      tabular: "table",
+      pictures: "picture",
+      image: "picture",
+      images: "picture",
+      img: "picture",
+      formulas: "formula",
+      latex: "formula",
+      math: "formula",
+      codes: "code",
+      details: "detailed",
+      detail: "detailed",
+      full: "detailed",
+    };
+
+    const fieldSel = ".vw-prompt-box textarea, .vw-prompt-box input";
+
+    function acPalette(scope) {
+      const sel = scope
+        ? `#doclang-tag-palette .ac-tag[data-scope='${scope}']`
+        : "#doclang-tag-palette .ac-tag";
+      return Array.from(document.querySelectorAll(sel)).map((el) => ({
+        tag: el.dataset.tag,
+        desc: el.dataset.desc || "",
+        pill: el.querySelector(".tag-pill"),
+      }));
+    }
+
+    function officialTasks() {
+      return acPalette("task").map((t) => t.tag);
+    }
+
+    function canonicalTask(raw) {
+      const name = String(raw || "")
+        .trim()
+        .replace(/^<|>$/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9_]+/g, "_")
+        .replace(/^_+|_+$/g, "");
+      if (!name) return null;
+      if (["form", "forms", "key_value", "keyvalue", "kv"].includes(name)) return null;
+      const names = officialTasks();
+      if (names.includes(name)) return name;
+      if (ALIASES[name]) return ALIASES[name];
+      const prefix = names.filter((t) => t.startsWith(name));
+      if (prefix.length === 1) return prefix[0];
+      const aliasHits = Object.entries(ALIASES)
+        .filter(([alias]) => alias.startsWith(name))
+        .map(([, official]) => official);
+      const unique = [...new Set(aliasHits)];
+      return unique.length === 1 ? unique[0] : null;
+    }
+
+    function looksLikeDoclang(value) {
+      const text = (value || "").trim().toLowerCase();
+      return text.startsWith("<doclang") || text.startsWith("doclang") || text.startsWith("<doc");
+    }
+
+    function doclangValue(tags) {
+      return tags.length ? `${AC_ROOT} [${tags.map((tag) => `<${tag}>`).join(", ")}]` : AC_ROOT;
+    }
+
+    function normalizeDoclang(value) {
+      const text = (value || "").trim();
+      if (!text) return AC_ROOT;
+      if (!looksLikeDoclang(text)) return text;
+      let rest = text.replace(/^<?\s*doclang\s*>?/i, "").replace(/^>/, "").trim();
+      if (!rest || rest === "[" || rest === "[]") return AC_ROOT;
+      if (rest.startsWith("[")) rest = rest.slice(1);
+      if (rest.endsWith("]")) rest = rest.slice(0, -1);
+      rest = rest.replace(/^[\s,]+|[\s,]+$/g, "");
+      if (!rest) return AC_ROOT;
+      const tags = [];
+      const seen = new Set();
+      rest.split(",").forEach((part) => {
+        const official = canonicalTask(part);
+        if (official && !seen.has(official)) {
+          seen.add(official);
+          tags.push(official);
+        }
+      });
+      return tags.length ? doclangValue(tags) : AC_ROOT;
+    }
+
+    function parsedDoclang(value) {
+      const text = (value || "").trim();
+      if (text.toLowerCase() === AC_ROOT) return { tags: [] };
+      const match = text.match(/^<doclang>\s*\[\s*(.*?)\s*\]$/i);
+      if (!match) return null;
+      const inner = match[1].trim();
+      if (!inner) return { tags: [] };
+      if (!/^<[a-z0-9_]+>(?:\s*,\s*<[a-z0-9_]+>)*$/i.test(inner)) return null;
+      return { tags: Array.from(inner.matchAll(/<([a-z0-9_]+)>/gi), (m) => m[1].toLowerCase()) };
+    }
+
+    function acPillFor(tag) {
+      const src = acPalette().find((t) => t.tag === tag);
+      return src && src.pill ? src.pill.cloneNode(true) : null;
+    }
+
+    function builderItems(field) {
+      const parsed = parsedDoclang(field.value);
+      const active = new Set(parsed ? parsed.tags : []);
+      const items = [
+        {
+          kind: "builder",
+          tag: "doclang",
+          value: AC_ROOT,
+          desc: "Convert the complete page",
+          selected: active.size === 0 && parsed !== null,
+        },
+      ];
+      acPalette("task").forEach((task) => {
+        const next = new Set(active);
+        if (next.has(task.tag)) next.delete(task.tag);
+        else next.add(task.tag);
+        items.push({
+          kind: "builder",
+          tag: task.tag,
+          value: doclangValue(Array.from(next)),
+          desc: task.desc,
+          selected: active.has(task.tag),
+        });
+      });
+      return items;
+    }
+
+    function acSuggest(value) {
+      const out = [];
+      const lower = value.toLowerCase();
+      const rootAt = lower.indexOf(AC_ROOT);
+
+      if (rootAt === -1) {
+        const lead = value.length - value.trimStart().length;
+        const typed = value.slice(lead).toLowerCase();
+        if (AC_ROOT.startsWith(typed) || "doclang>".startsWith(typed)) {
+          const root = acPalette("root")[0];
+          out.push({
+            kind: "tag",
+            tag: "doclang",
+            text: AC_ROOT,
+            desc: root ? root.desc : "convert the whole page",
+            from: lead,
+          });
+        }
+        return out;
+      }
+
+      const after = value.slice(rootAt + AC_ROOT.length);
+      const openAt = after.indexOf("[");
+      if (openAt === -1) {
+        if (/^\s*$/.test(after)) {
+          out.push({
+            kind: "literal",
+            text: " [",
+            label: "[",
+            desc: "restrict the answer to specific tasks",
+            from: value.length,
+          });
+        }
+        return out;
+      }
+
+      const inner = after.slice(openAt + 1);
+      if (inner.includes("]")) return out;
+
+      const used = new Set(
+        (inner.match(/<([a-z0-9_]+)>/gi) || []).map((s) => s.slice(1, -1).toLowerCase())
+      );
+      const tail = (inner.match(/<?[a-z0-9_]*$/i) || [""])[0];
+      const typed = tail.replace(/^</, "").toLowerCase();
+      const before = inner.slice(0, inner.length - tail.length);
+      let sep = "";
+      if (!tail) {
+        if (/<[a-z0-9_]+>\s*$/i.test(before)) sep = ", ";
+        else if (/,$/.test(before)) sep = " ";
+      }
+      const from = value.length - tail.length;
+      acPalette("task").forEach((t) => {
+        if (used.has(t.tag)) return;
+        if (typed && !t.tag.startsWith(typed)) return;
+        out.push({ kind: "tag", tag: t.tag, text: sep + `<${t.tag}>`, desc: t.desc, from });
+      });
+      if (!typed && used.size) {
+        out.push({ kind: "literal", text: "]", label: "]", desc: "close the list", from: value.length });
+      }
+      return out;
+    }
+
+    function askNormalize(field) {
+      const next = normalizeDoclang(field.value);
+      if (next === field.value) return;
+      field.value = next;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function acMenuFor(field) {
+      const host = field.closest(".vw-prompt-host") || field.parentElement;
+      if (!host) return null;
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      let menu = host.querySelector(":scope > .ac-menu");
+      if (!menu) {
+        menu = document.createElement("div");
+        menu.className = "ac-menu";
+        menu.hidden = true;
+        host.appendChild(menu);
+      }
+      return menu;
+    }
+
+    function acRows(menu) {
+      return Array.from(menu.querySelectorAll(".ac-item"));
+    }
+
+    function acActive(menu) {
+      return menu.querySelector(".ac-item-active");
+    }
+
+    function acMove(menu, delta) {
+      const rows = acRows(menu);
+      if (!rows.length) return;
+      const at = rows.indexOf(acActive(menu));
+      const next = (at + delta + rows.length) % rows.length;
+      rows.forEach((r) => r.classList.remove("ac-item-active"));
+      rows[next].classList.add("ac-item-active");
+      rows[next].scrollIntoView({ block: "nearest" });
+      menu.dataset.touched = "1";
+    }
+
+    function acAccept(field, item) {
+      if (item.kind === "builder") {
+        field.value = item.value;
+      } else {
+        field.value = field.value.slice(0, item.from) + item.text;
+      }
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus();
+      try {
+        field.setSelectionRange(field.value.length, field.value.length);
+      } catch (_) { }
+      acRefresh(field, item.kind === "builder");
+    }
+
+    function acRefresh(field, showBuilder = false) {
+      const menu = acMenuFor(field);
+      if (!menu) return;
+      const builder = showBuilder || parsedDoclang(field.value) !== null;
+      const items = field.dataset.acOff === "1" ? [] : builder ? builderItems(field) : acSuggest(field.value);
+      menu.innerHTML = "";
+      menu.classList.toggle("ac-menu-builder", builder);
+      menu.dataset.touched = "";
+      if (!items.length) {
+        menu.hidden = true;
+        return;
+      }
+      if (builder) {
+        const heading = document.createElement("div");
+        heading.className = "ac-menu-heading";
+        heading.innerHTML =
+          "<strong>Build a DocLang prompt</strong><span>Select tasks. Brackets and names are filled in.</span>";
+        menu.appendChild(heading);
+      }
+      const list = document.createElement("div");
+      list.className = builder ? "ac-builder-grid" : "ac-suggestion-list";
+      items.forEach((item, i) => {
+        const row = document.createElement("div");
+        row.className =
+          "ac-item" + (i === 0 ? " ac-item-active" : "") + (item.selected ? " ac-item-selected" : "");
+        const pill = item.kind === "tag" || item.kind === "builder" ? acPillFor(item.tag) : null;
+        if (pill) {
+          row.appendChild(pill);
+        } else {
+          const lit = document.createElement("span");
+          lit.className = "ac-lit";
+          lit.textContent = item.label || item.text.trim();
+          row.appendChild(lit);
+        }
+        const desc = document.createElement("span");
+        desc.className = "ac-desc";
+        desc.textContent = item.desc;
+        row.appendChild(desc);
+        if (builder) {
+          const check = document.createElement("span");
+          check.className = "ac-check";
+          check.textContent = item.selected ? "✓" : "+";
+          row.appendChild(check);
+        }
+        row.onmousedown = (e) => {
+          e.preventDefault();
+          acAccept(field, item);
+        };
+        list.appendChild(row);
+      });
+      menu.appendChild(list);
+      const hint = document.createElement("div");
+      hint.className = "ac-hint";
+      hint.textContent = builder
+        ? "Click tasks to combine · Enter converts · Esc closes"
+        : "↑↓ choose · Tab insert · Esc dismiss";
+      menu.appendChild(hint);
+      menu.hidden = false;
+    }
+
+    function bindAutocomplete() {
+      document.querySelectorAll(fieldSel).forEach((field) => {
+        if (field.dataset.acBound === "1") return;
+        field.dataset.acBound = "1";
+        field.setAttribute("autocomplete", "off");
+        field.setAttribute("spellcheck", "false");
+        field.addEventListener("input", () => {
+          delete field.dataset.acOff;
+          acRefresh(field);
+        });
+        field.addEventListener("focus", () => {
+          delete field.dataset.acOff;
+          acRefresh(field, true);
+        });
+        field.addEventListener("click", () => acRefresh(field, true));
+        field.addEventListener("blur", () => {
+          askNormalize(field);
+          const menu = acMenuFor(field);
+          if (menu) menu.hidden = true;
+        });
+        field.addEventListener(
+          "keydown",
+          (e) => {
+            const menu = acMenuFor(field);
+            if (!menu) return;
+            if (e.key === "Escape") {
+              field.dataset.acOff = "1";
+              menu.hidden = true;
+              return;
+            }
+            const open = !menu.hidden && acRows(menu).length > 0;
+            if (!open) {
+              if (e.key === "Enter") askNormalize(field);
+              return;
+            }
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              acMove(menu, e.key === "ArrowDown" ? 1 : -1);
+              return;
+            }
+            const takes = e.key === "Tab" || (e.key === "Enter" && menu.dataset.touched === "1");
+            if (!takes) {
+              if (e.key === "Enter") {
+                menu.hidden = true;
+                askNormalize(field);
+              }
+              return;
+            }
+            const active = acActive(menu);
+            if (!active || !active.onmousedown) return;
+            e.preventDefault();
+            e.stopPropagation();
+            active.onmousedown(e);
+          },
+          true
+        );
+      });
+
+      document.querySelectorAll("button.vw-send").forEach((btn) => {
+        if (btn.dataset.acBound === "1") return;
+        btn.dataset.acBound = "1";
+        btn.addEventListener(
+          "pointerdown",
+          () => {
+            document.querySelectorAll(fieldSel).forEach(askNormalize);
+          },
+          true
+        );
+      });
+    }
+
+    function start() {
+      bindAutocomplete();
+      if (window.__gfdPromptObserver) return;
+      window.__gfdPromptObserver = new MutationObserver(() => bindAutocomplete());
+      window.__gfdPromptObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", start, { once: true });
+    } else {
+      start();
+    }
+  })();
+</script>
+<script>
+  // Embedded DocLang viewer. Posts the document's DocLang and page images to the
+  // iframe whenever the hidden payload changes, and hands the files dropped on
+  // the viewer to the hidden Gradio upload, which starts the conversion.
+  (() => {
+    const frame = () => document.querySelector(".vw-viewer-frame");
+    const origin = (viewer) => new URL(viewer.src).origin;
+    const images = new Map();
+    let ready = false;
+    let sent = "";
+    let timer = null;
+
+    // The viewer's colour variables, from this page's own (app.css).
+    const LOOK = {
+      "--bg": "--canvas",
+      "--panel": "--paper",
+      "--placeholder-bg": "--sand",
+      "--markup-bg": "--paper",
+      "--border": "--line",
+      "--text": "--ink",
+      "--muted": "--muted",
+      "--accent": "--accent",
+    };
+
+    const configure = (viewer) => {
+      const ours = getComputedStyle(document.documentElement);
+      const style = {};
+      for (const [theirs, mine] of Object.entries(LOOK)) {
+        const value = ours.getPropertyValue(mine).trim();
+        if (value) style[theirs] = value;
+      }
+      const accept = JSON.parse(viewer.dataset.accept || "[]");
+      // `samples: []`: the viewer's own sample gallery stays off its start screen.
+      return { type: "doclang-viewer:configure", theme: "dark", style, accept, samples: [] };
+    };
+
+    const image = (url) => {
+      if (!images.has(url)) images.set(url, fetch(url).then((r) => (r.ok ? r.blob() : null)).catch(() => null));
+      return images.get(url);
+    };
+
+    const flush = async () => {
+      const viewer = frame();
+      const payload = document.querySelector(".vw-viewer-payload");
+      const markup = payload?.dataset.markup || "";
+      if (!viewer || !ready) return;
+      if (!markup) {
+        // The document is gone (Back): the viewer back to its start screen.
+        if (sent) viewer.contentWindow.postMessage({ type: "doclang-viewer:close" }, origin(viewer));
+        sent = "";
+        return;
+      }
+      const urls = JSON.parse(payload.dataset.images || "[]");
+      const tokens = JSON.parse(payload.dataset.tokens || "[]");
+      const complete = payload.dataset.complete === "1";
+      const key = [...urls, tokens.length, complete, markup].join("\n");
+      // Until it is complete, the markup is the stream as written, cut off anywhere: the viewer closes it. Not well-formed
+      // (the model's own mistakes), it says so and keeps the last version that was.
+      if (key === sent) return;
+      sent = key;
+      const blobs = await Promise.all(urls.map(image));
+      const pages = {};
+      blobs.forEach((blob, i) => { if (blob) pages[i + 1] = blob; });
+      viewer.contentWindow.postMessage(
+        { type: "doclang-viewer:show", name: "document.dclg", markup, pages, tokens, complete },
+        origin(viewer),
+      );
+    };
+    const schedule = () => {
+      if (!timer) timer = setTimeout(() => { timer = null; flush(); }, 120);
+    };
+
+    // A file dropped: the viewer shows an empty document being written at once, while the file is
+    // uploaded and its pages rendered (a PDF takes a while); the conversion's own updates take over from there.
+    const starting = () => {
+      const viewer = frame();
+      if (!viewer || !ready) return;
+      sent = "starting";
+      viewer.contentWindow.postMessage(
+        { type: "doclang-viewer:show", name: "document.dclg", markup: "<doclang>", pages: {}, tokens: [], complete: false },
+        origin(viewer),
+      );
+    };
+
+    // Advanced: the row with the document, the prompt and the checkpoint, opened and closed here. It stays as it was
+    // left, in this browser; `?advanced=on` opens it whatever it was. Storage may be blocked: then it starts closed.
+    const app = () => document.querySelector(".vw-app");
+    const ADVANCED_KEY = "granite-docling-playground-advanced";
+    const remembered = () => {
+      try { return localStorage.getItem(ADVANCED_KEY) === "open"; } catch { return false; }
+    };
+    const remember = (open) => {
+      try {
+        if (open) localStorage.setItem(ADVANCED_KEY, "open"); else localStorage.removeItem(ADVANCED_KEY);
+      } catch { /* not remembered */ }
+    };
+    if (new URLSearchParams(location.search).get("advanced") === "on" || remembered()) {
+      const opening = setInterval(() => {
+        if (!app()) return;
+        app().classList.add("vw-advanced-open");
+        clearInterval(opening);
+      }, 100);
+    }
+    document.addEventListener("click", (event) => {
+      if (event.target.closest?.(".vw-advanced-toggle")) remember(app()?.classList.toggle("vw-advanced-open"));
+    });
+
+    // Reset all, once confirmed (a click it is not goes no further than here, so the playground does not reset):
+    // the playground's document, prompt and checkpoint (`on_reset`), Advanced as remembered, and the viewer's saved
+    // settings, which reloads it.
+    document.addEventListener("click", (event) => {
+      if (!event.target.closest?.(".vw-reset-all")) return;
+      const ok = confirm(
+        "Reset everything?\n\nThis closes the document, sets the prompt and the model back to their defaults, "
+        + "closes Advanced, and clears the viewer's saved settings.",
+      );
+      if (!ok) {
+        event.stopPropagation();
+        event.preventDefault();
+        return;
+      }
+      remember(false);
+      app()?.classList.remove("vw-advanced-open");
+      const viewer = frame();
+      if (viewer && ready) viewer.contentWindow.postMessage({ type: "doclang-viewer:reset" }, origin(viewer));
+    }, true);
+    // Download's menu of formats: opens on Download, closes on a pick, a click elsewhere or Escape.
+    const downloadMenu = (open) => {
+      const list = document.querySelector(".vw-dl-list");
+      const button = document.querySelector(".vw-dl-menu .vw-dl");
+      if (!list || !button) return;
+      if (open) {
+        // Fixed, under the button: Gradio's containers would clip it otherwise.
+        const box = button.getBoundingClientRect();
+        list.style.top = `${box.bottom + 4}px`;
+        list.style.right = `${document.documentElement.clientWidth - box.right}px`;
+      }
+      list.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+    };
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest?.(".vw-dl-menu .vw-dl");
+      if (button && !button.disabled) downloadMenu(document.querySelector(".vw-dl-list")?.hidden ?? false);
+      else downloadMenu(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") downloadMenu(false);
+    });
+
+    // The DocLang as edited in the viewer (viewer_edit.js) goes into the hidden box, as if typed there: the app takes
+    // it as the document, so Download has the edit. The payload is not touched, so the viewer keeps what it has.
+    // Gradio's Textbox updates its value on `input` but only tells the app (its `input` event, which on_edit listens
+    // to) on `keypress`, so both are sent: with `input` alone the edit never leaves the browser.
+    const reportEdit = (markup) => {
+      const field = document.querySelector(".vw-edit-box textarea");
+      if (!field || field.value === markup) return;
+      field.value = markup;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new KeyboardEvent("keypress", { bubbles: true }));
+    };
+
+    // A file dropped on the viewer goes into the hidden upload, as if dropped there.
+    const upload = (name, buffer) => {
+      const input = document.querySelector(".vw-drop input[type=file]");
+      if (!input) return;
+      starting();
+      const files = new DataTransfer();
+      files.items.add(new File([buffer], name));
+      input.files = files.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+
+    // A file dropped on the page around the viewer (the toolbar, say) too.
+    const carriesFiles = (event) => Array.from(event.dataTransfer?.types ?? []).includes("Files");
+    document.addEventListener("dragover", (event) => {
+      if (carriesFiles(event)) event.preventDefault();
+    });
+    document.addEventListener("drop", async (event) => {
+      if (!carriesFiles(event) || event.target.closest?.(".vw-drop")) return;
+      event.preventDefault();
+      const file = event.dataTransfer.files[0];
+      if (file) upload(file.name, await file.arrayBuffer());
+    });
+
+    window.addEventListener("message", (event) => {
+      const viewer = frame();
+      if (!viewer || event.source !== viewer.contentWindow) return;
+      const { type, name, buffer, markup } = event.data ?? {};
+      if (type === "doclang-viewer:ready" && !ready) {
+        viewer.contentWindow.postMessage(configure(viewer), origin(viewer));
+        ready = true;
+        schedule();
+      } else if (type === "doclang-viewer:file" && buffer instanceof ArrayBuffer) {
+        upload(name || "page.png", buffer);
+      } else if (type === "doclang-viewer:edited" && typeof markup === "string") {
+        reportEdit(markup);
+      }
+    });
+    // The handshake: ping until the viewer is ready, again whenever it loads anew (after a reset, say).
+    let ping = null;
+    const handshake = () => {
+      ready = false;
+      sent = "";
+      clearInterval(ping);
+      ping = setInterval(() => {
+        const viewer = frame();
+        if (ready) return clearInterval(ping);
+        if (viewer?.contentWindow) viewer.contentWindow.postMessage({ type: "doclang-viewer:ping" }, origin(viewer));
+      }, 250);
+    };
+    handshake();
+    document.addEventListener("load", (event) => {
+      if (event.target.matches?.(".vw-viewer-frame") && ready) handshake();
+    }, true);
+    const start = () =>
+      new MutationObserver(schedule).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-markup", "data-complete"] });
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, { once: true });
+  })();
+</script>
+<script> {
+  // Synchronized Media Player & Timestamp Transcript Preview.
+  (() => {
+    window.__vwSeekMedia = function(seconds) {
+      const media = document.getElementById("vw-active-media");
+      if (media) {
+        media.currentTime = Number(seconds) || 0;
+        media.play().catch(() => {});
+      }
+    };
+
+    let boundMedia = null;
+
+    const bindSync = () => {
+      const media = document.getElementById("vw-active-media");
+      const scrollArea = document.getElementById("vw-transcript-scroll");
+      if (!media || !scrollArea) {
+        boundMedia = null;
+        return;
+      }
+      if (media === boundMedia) return;
+      boundMedia = media;
+
+      const onTimeUpdate = () => {
+        const segments = Array.from(scrollArea.querySelectorAll(".vw-transcript-segment"));
+        if (!segments.length) return;
+
+        const now = media.currentTime;
+        let activeSeg = null;
+
+        for (let i = 0; i < segments.length; i++) {
+          const seg = segments[i];
+          const start = parseFloat(seg.dataset.start || "0");
+          const end = parseFloat(seg.dataset.end || "0");
+          if (now >= start && (now < end || i === segments.length - 1)) {
+            activeSeg = seg;
+            break;
+          }
+        }
+
+        if (activeSeg) {
+          const previous = scrollArea.querySelector(".vw-transcript-segment.is-active");
+          if (previous !== activeSeg) {
+            if (previous) previous.classList.remove("is-active");
+            activeSeg.classList.add("is-active");
+
+            // Smoothly scroll transcript with the slider / current playback position
+            const segTop = activeSeg.offsetTop;
+            const containerTop = scrollArea.offsetTop;
+            const targetScroll = segTop - containerTop - (scrollArea.clientHeight / 2) + (activeSeg.clientHeight / 2);
+            scrollArea.scrollTo({ top: Math.max(0, targetScroll), behavior: "smooth" });
+          }
+        }
+      };
+
+      media.addEventListener("timeupdate", onTimeUpdate);
+      media.addEventListener("seeking", onTimeUpdate);
+      media.addEventListener("seeked", onTimeUpdate);
+      onTimeUpdate();
+    };
+
+    const observer = new MutationObserver(bindSync);
+    const init = () => {
+      observer.observe(document.body, { childList: true, subtree: true });
+      bindSync();
+    };
+    if (document.body) init(); else document.addEventListener("DOMContentLoaded", init, { once: true });
+  })();
+}
+</script>
