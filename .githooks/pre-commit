@@ -1,0 +1,19 @@
+#!/bin/sh
+# Opt-in repo hook: runs the checks in .pre-commit-config.yaml (ruff, pytest, detect-secrets), then hands over to the
+# global hook (core.hooksPath in ~/.gitconfig, e.g. vault-radar), which a local core.hooksPath would otherwise replace.
+# Enable with:  git config --local core.hooksPath .githooks
+# The other hooks are symlinks to .githooks/forward, which pass them on to the global ones.
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+if command -v uv >/dev/null 2>&1; then
+    uv run pre-commit hook-impl --config=.pre-commit-config.yaml --hook-type=pre-commit --hook-dir "$PWD/.githooks" -- "$@"
+else
+    echo "pre-commit: uv not found, skipping ruff/pytest/detect-secrets" >&2
+fi
+
+global="$(git config --global --get core.hooksPath 2>/dev/null || true)"
+[ -n "$global" ] || global="$(git config --system --get core.hooksPath 2>/dev/null || true)"
+if [ -n "$global" ] && [ -x "$global/pre-commit" ]; then
+    exec "$global/pre-commit" "$@"
+fi

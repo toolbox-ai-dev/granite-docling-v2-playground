@@ -1,0 +1,127 @@
+"""Carbon Design System theme for Gradio demos.
+
+Built on IBM Design Language and Carbon Design System tokens:
+- Primary hue: IBM Blue 60 (#0F62FE)
+- Neutral palette: IBM Cool Gray tokens
+- Typography: IBM Plex Sans and IBM Plex Mono
+- Crisp 0px radius aligning with Carbon Design System standards
+"""
+
+import gradio as gr
+from gradio.themes.utils import sizes
+
+theme = gr.themes.Base(
+    primary_hue=gr.themes.Color(
+        c50="#EDF5FF",
+        c100="#D0E2FF",
+        c200="#A6C8FF",
+        c300="#78A9FF",
+        c400="#4589FF",
+        c500="#0F62FE",
+        c600="#0043CE",
+        c700="#002D9C",
+        c800="#001D6C",
+        c900="#001141",
+        c950="#000720",
+    ),
+    secondary_hue=gr.themes.Color(
+        c50="#EDF5FF",
+        c100="#D0E2FF",
+        c200="#A6C8FF",
+        c300="#78A9FF",
+        c400="#4589FF",
+        c500="#0F62FE",
+        c600="#0043CE",
+        c700="#002D9C",
+        c800="#001D6C",
+        c900="#001141",
+        c950="#000720",
+    ),
+    neutral_hue=gr.themes.Color(
+        c50="#F9F9FB",
+        c100="#F2F4F8",
+        c200="#DDE1E6",
+        c300="#C1C7CD",
+        c400="#A2A9B0",
+        c500="#878D96",
+        c600="#697077",
+        c700="#4D5358",
+        c800="#393939",
+        c900="#21272A",
+        c950="#121619",
+    ),
+    spacing_size=sizes.spacing_md,
+    radius_size=sizes.radius_none,
+    text_size=sizes.text_md,
+    font=gr.themes.GoogleFont("IBM Plex Sans"),
+    font_mono=gr.themes.GoogleFont("IBM Plex Mono"),
+).set(
+    # Colors
+    body_background_fill="#000000",
+    body_text_color="#F4F4F4",
+    background_fill_primary="#FFFFFF",
+    background_fill_primary_dark="#000000",
+    background_fill_secondary="#F4F4F4",
+    background_fill_secondary_dark="#0F0F0F",
+    body_background_fill_dark="#000000",
+    slider_color="#0F62FE",
+    slider_color_dark="#4589FF",
+    # Shadows
+    shadow_drop="none",
+    shadow_drop_lg="0 4px 16px rgba(0, 0, 0, 0.12)",
+    # Block Labels
+    block_background_fill="white",
+    block_background_fill_dark="#000000",
+    block_label_background_fill="white",
+    block_label_background_fill_dark="#000000",
+    block_label_radius="*radius_none",
+    block_label_text_size="*text_sm",
+    block_label_text_weight="500",
+    block_label_text_color="#161616",
+    block_label_text_color_dark="#F4F4F4",
+    block_title_radius="*radius_none",
+    block_title_background_fill="*block_label_background_fill",
+    block_title_text_weight="600",
+    block_title_text_color="#161616",
+    block_title_text_color_dark="#F4F4F4",
+    block_label_margin="*spacing_sm",
+    # Inputs
+    input_background_fill="#FFFFFF",
+    input_background_fill_dark="#21272A",
+    input_border_color="#8D8D8D",
+    input_border_width="1px",
+    input_radius="*radius_none",
+    input_shadow="none",
+    input_shadow_focus="none",
+    checkbox_shadow="none",
+    # Buttons
+    button_primary_shadow="none",
+    button_primary_shadow_hover="none",
+    button_primary_shadow_active="none",
+    button_secondary_shadow="none",
+    button_secondary_shadow_hover="none",
+    button_secondary_shadow_active="none",
+    button_small_radius="*radius_none",
+    button_medium_radius="*radius_none",
+    button_large_radius="*radius_none",
+    button_primary_background_fill="#0F62FE",
+    button_primary_background_fill_hover="#0353E9",
+    button_primary_background_fill_dark="#0F62FE",
+    button_primary_background_fill_hover_dark="#0353E9",
+    button_primary_text_color="white",
+    button_secondary_background_fill="#393939",
+    button_secondary_background_fill_hover="#4C4C4C",
+    button_secondary_background_fill_dark="#393939",
+    button_secondary_background_fill_hover_dark="#4C4C4C",
+    button_secondary_text_color="white",
+    button_cancel_background_fill="#DA1E28",
+    button_cancel_background_fill_hover="#BA1B23",
+    button_cancel_text_color="white",
+    # Borders
+    block_border_width="1px",
+    panel_border_width="1px",
+    block_border_color="#E0E0E0",
+    block_border_color_dark="#262626",
+    panel_border_color="#E0E0E0",
+    panel_border_color_dark="#262626",
+)

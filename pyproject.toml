@@ -1,0 +1,73 @@
+[project]
+name = "granite-docling-v2-playground"
+version = "0.1.0"
+description = "Drop a page, get DocLang: the Granite Docling V2 checkpoints in the DocLang viewer."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.13"
+dependencies = [
+    "transformers>=5.27.0",
+    "docling-parse>=7.29.0",
+    "gradio>=6.33.0",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "accelerate>=1.16.0",
+    "huggingface-hub>=2.4.0",
+    "safetensors>=0.8.0",
+    "docling-core>=2.110.0",
+    "doclang>=0.11,<0.12",
+    "pillow>=13.0.0",
+    "python-dotenv>=1.2.4",
+    "pydantic>=2.14.4",
+    "openrag>=0.8.2",
+    "httpx>=0.27.0",
+    "av>=19.0.2",
+    "faster-whisper>=1.2.1",
+    "yt-dlp>=2026.7.4",
+]
+
+[dependency-groups]
+# Apple silicon only: adds the "(MLX)" checkpoints to the dropdown (src/app.py). On by default for
+# `uv sync` / `uv run` (tool.uv.default-groups); `--no-group mlx` leaves it out. Not a published extra, so the
+# Space's `pip install` never sees it.
+mlx = [
+    "mlx-vlm>=0.8.4 ; sys_platform == 'darwin' and platform_machine == 'arm64'",
+]
+dev = [
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "pre-commit>=4.0.0",
+    "detect-secrets>=1.5.0",
+]
+
+[tool.uv]
+# An app to run, not a library to build.
+package = false
+default-groups = ["mlx", "dev"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
+
+[tool.coverage.run]
+source = ["src"]
+omit = ["src/themes/*"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]

@@ -1,0 +1,1258 @@
+/* IBM Carbon Design System — Theme and chrome for Granite Docling Playground
+   Built with Carbon Design System tokens, IBM Plex typography, and Carbon UI Shell components. */
+
+:root {
+  /* ── Carbon Core Color Tokens (near-black dark theme) ──── */
+  --cds-background: #000000;
+  --cds-layer-01: #0f0f0f;
+  --cds-layer-02: #161616;
+  --cds-layer-03: #1c1c1c;
+  --cds-layer-accent-01: #262626;
+  --cds-field-01: #0f0f0f;
+  --cds-field-02: #161616;
+
+  --cds-border-subtle-01: #262626;
+  --cds-border-subtle-02: #2f2f2f;
+  --cds-border-strong-01: #6f6f6f;
+  --cds-border-interactive: #4589ff;
+
+  --cds-text-primary: #f4f4f4;
+  --cds-text-secondary: #a8a8a8;
+  --cds-text-placeholder: #6f6f6f;
+  --cds-text-helper: #8d8d8d;
+  --cds-text-on-color: #ffffff;
+  --cds-text-error: #ff8389;
+
+  --cds-link-primary: #78a9ff;
+  --cds-link-primary-hover: #a6c8ff;
+
+  --cds-interactive: #0f62fe;
+  --cds-interactive-hover: #0353e9;
+  --cds-interactive-active: #002d9c;
+  --cds-focus: #ffffff;
+  --cds-focus-inset: #161616;
+
+  --cds-support-error: #fa4d56;
+  --cds-support-success: #42be65;
+  --cds-support-warning: #f1c21b;
+  --cds-support-info: #4589ff;
+
+  --cds-notification-background-error: #2d1519;
+  --cds-notification-background-success: #0e2b18;
+  --cds-notification-background-warning: #2e2a12;
+  --cds-notification-background-info: #001d6c;
+
+  /* Carbon UI Shell Header tokens */
+  --cds-header-bg: #161616;
+  --cds-header-text: #f4f4f4;
+  --cds-header-border: #393939;
+  --cds-header-hover: #353535;
+  --cds-header-active: #393939;
+
+  /* Compatibility variables for embedded DocLang viewer and internal classes */
+  --paper: var(--cds-background);
+  --sand: var(--cds-layer-01);
+  --canvas: var(--cds-layer-01);
+  --line: var(--cds-border-subtle-01);
+  --line-2: var(--cds-border-strong-01);
+  --line-3: var(--cds-border-subtle-01);
+
+  --accent: var(--cds-interactive);
+  --accent-deep: var(--cds-interactive-hover);
+  --accent-wash: #001d6c;
+
+  --ink: var(--cds-text-primary);
+  --ink-2: #e0e0e0;
+  --ink-3: #c6c6c6;
+  --ink-4: var(--cds-text-secondary);
+  --muted: var(--cds-text-secondary);
+  --muted-2: #8d8d8d;
+  --muted-3: #6f6f6f;
+  --muted-4: #393939;
+
+  /* IBM Plex Typography */
+  --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --serif: "IBM Plex Serif", Georgia, serif;
+  --mono: "IBM Plex Mono", "Menlo", "DejaVu Sans Mono", monospace;
+
+  --ease: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --topbar-h: 48px;
+
+  /* Carbon Standard Control Heights & Metrics */
+  --ctl-h: 32px;
+  --ctl-r: 0px;
+  --ctl-font: 12px;
+}
+
+@keyframes cds--spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Shell & Base Layout ────────────────────────────────────────── */
+
+html,
+body,
+.gradio-container,
+.gradio-container .main,
+.gradio-container .wrap,
+.vw-app,
+.vw-app > .wrap {
+  width: 100% !important;
+  max-width: none !important;
+}
+
+html,
+body {
+  min-height: 100%;
+  overflow: auto;
+}
+
+.gradio-container {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--cds-text-primary);
+  background: var(--cds-background) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+.gradio-container button,
+.vw-app button,
+input,
+select,
+textarea {
+  border-radius: 0 !important;
+}
+
+.vw-app {
+  color-scheme: dark;
+  --body-text-color: #f4f4f4;
+  --body-text-color-subdued: #a8a8a8;
+}
+
+.gradio-container .main {
+  padding: 0 !important;
+}
+
+.gradio-container footer {
+  display: none !important;
+}
+
+.vw-app .html-container,
+.vw-app .prose {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.vw-app .prose :where(h1, h2, h3, p, pre, table) {
+  margin: 0;
+}
+
+.vw-doc-host,
+.vw-status-host {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.vw-app.vw-shell,
+.vw-shell {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow: hidden !important;
+}
+
+.vw-shell > * {
+  min-height: 0 !important;
+}
+
+/* ── Carbon UI Shell Global Header ─────────────────────────────── */
+
+.vw-topbar {
+  flex: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  height: var(--topbar-h) !important;
+  min-height: var(--topbar-h) !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  background: var(--cds-header-bg) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--cds-header-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  flex-wrap: nowrap !important;
+  overflow: visible !important;
+}
+
+.vw-topbar > *,
+.vw-topbar .vw-cell {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.vw-topbar .form,
+.vw-topbar .block,
+.vw-topbar .wrap,
+.vw-topbar .container {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0 !important;
+  gap: 0 !important;
+}
+
+.vw-topbar .vw-prompt-host {
+  flex: 1 1 10rem !important;
+  min-width: 8rem !important;
+}
+
+.vw-topbar .vw-model-host {
+  flex: 0 1 15.5rem !important;
+  width: 15.5rem !important;
+  min-width: 8.5rem !important;
+}
+
+.vw-topbar .vw-send-host,
+.vw-topbar .vw-back-host {
+  flex: 0 0 auto !important;
+}
+
+.vw-topbar .vw-back-host {
+  margin-right: 4px !important;
+}
+
+/* Header Product Title - aligned to the left like in the Carbon UI shell */
+.vw-app .vw-topbar .vw-title-host {
+  flex: 0 0 auto !important;
+  margin-right: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  min-width: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 4px !important;
+}
+
+.vw-title,
+.cds--header__name {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.1px;
+  color: var(--cds-header-text) !important;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+}
+
+.cds--header__name-prefix {
+  font-weight: 600;
+  color: #ffffff;
+}
+
+@media (max-width: 600px) {
+  .vw-title,
+  .cds--header__name {
+    font-size: 13px;
+  }
+}
+
+/* ── Carbon Header Action Buttons ──────────────────────────────── */
+
+.vw-topbar button.vw-back,
+.vw-topbar button.vw-advanced-toggle,
+.vw-topbar button.vw-openrag,
+.vw-topbar button.vw-youtube,
+.vw-topbar button.vw-restore,
+.vw-topbar button.vw-dl {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: var(--ctl-h) !important;
+  min-height: var(--ctl-h) !important;
+  max-height: var(--ctl-h) !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.1px !important;
+  background: transparent !important;
+  background-image: none !important;
+  color: var(--cds-header-text) !important;
+  border: 1px solid var(--cds-header-border) !important;
+  border-radius: var(--ctl-r) !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.vw-topbar button.vw-back:hover,
+.vw-topbar button.vw-openrag:hover,
+.vw-topbar button.vw-youtube:hover,
+.vw-topbar button.vw-restore:hover,
+.vw-topbar button.vw-advanced-toggle:hover {
+  background: var(--cds-header-hover) !important;
+  color: #ffffff !important;
+  border-color: #525252 !important;
+}
+
+.vw-topbar button.vw-back:focus-visible,
+.vw-topbar button.vw-advanced-toggle:focus-visible,
+.vw-topbar button.vw-openrag:focus-visible,
+.vw-topbar button.vw-youtube:focus-visible,
+.vw-topbar button.vw-restore:focus-visible,
+.vw-topbar button.vw-dl:focus-visible {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+}
+
+.vw-app .vw-topbar button.vw-advanced-toggle::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 6px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+  transition: transform 0.15s var(--ease);
+}
+
+.vw-app.vw-advanced-open .vw-topbar button.vw-advanced-toggle::after {
+  transform: rotate(180deg);
+}
+
+.vw-app.vw-advanced-open .vw-topbar button.vw-advanced-toggle {
+  background: var(--cds-header-active) !important;
+  border-color: var(--cds-interactive) !important;
+  color: #ffffff !important;
+}
+
+/* Back button: only visible once a document is open */
+.vw-app:not(:has(.vw-doc-name)) .vw-topbar .vw-back-host {
+  display: none !important;
+}
+
+/* Stop button: Carbon Danger button */
+.vw-app .vw-topbar button.vw-send.vw-stop,
+.vw-app:not(:has(.st-busy)) .vw-topbar .vw-stop-host {
+  display: none !important;
+}
+
+.vw-app:has(.st-busy) .vw-topbar button.vw-send.vw-stop {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: var(--ctl-h) !important;
+  min-height: var(--ctl-h) !important;
+  max-height: var(--ctl-h) !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  background: var(--cds-support-error) !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ctl-r) !important;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.vw-app:has(.st-busy) .vw-topbar button.vw-send.vw-stop:hover {
+  background: #ba1b23 !important;
+}
+
+.vw-app:has(.st-busy) .vw-topbar button.vw-send:not(.vw-stop) {
+  display: none !important;
+}
+
+/* Download button */
+.vw-topbar button.vw-dl {
+  background: var(--cds-interactive) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  font-weight: 500 !important;
+}
+
+.vw-topbar button.vw-dl:not(:disabled):hover {
+  background: var(--cds-interactive-hover) !important;
+  color: #ffffff !important;
+}
+
+.vw-app .vw-topbar button.vw-dl:disabled,
+.vw-app .vw-topbar button.vw-dl[disabled],
+.vw-app .vw-topbar button.vw-dl.disabled {
+  opacity: 0.5 !important;
+  background: transparent !important;
+  color: #6f6f6f !important;
+  border-color: var(--cds-header-border) !important;
+  cursor: not-allowed !important;
+}
+
+.vw-app .vw-topbar .vw-dl-host:has(button.vw-dl:disabled),
+.vw-app .vw-topbar:has(.vw-dl-host button.vw-dl:disabled) .vw-openrag-host {
+  display: none !important;
+}
+
+/* ── Carbon Advanced Sub-toolbar ───────────────────────────────── */
+
+.vw-app:not(.vw-advanced-open) .vw-advanced {
+  display: none !important;
+}
+
+.vw-app .vw-advanced {
+  justify-content: flex-start !important;
+  background: var(--cds-layer-01) !important;
+  border-top: none !important;
+  border-bottom: 1px solid var(--cds-border-subtle-01) !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+}
+
+.vw-app .vw-advanced .vw-status-host {
+  flex: 1 1 0 !important;
+  min-width: 140px !important;
+}
+
+.vw-app .vw-advanced .vw-doc-host {
+  flex: 0 0 auto !important;
+  max-width: 30%;
+}
+
+.vw-app .vw-advanced .vw-doc-name {
+  padding-left: 3px;
+  color: var(--cds-text-secondary);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* Reset All action */
+.vw-app .vw-advanced .vw-reset-host {
+  flex: 0 0 auto !important;
+  margin-left: 8px !important;
+  padding-left: 16px !important;
+  border-left: 1px solid var(--cds-border-subtle-01) !important;
+}
+
+.vw-app .vw-topbar button.vw-reset-all {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: var(--ctl-h) !important;
+  padding: 0 10px !important;
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  font-weight: 400 !important;
+  background: transparent !important;
+  color: var(--cds-support-error) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ctl-r) !important;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.vw-app .vw-topbar button.vw-reset-all:hover {
+  background: var(--cds-notification-background-error) !important;
+  color: #ff8389 !important;
+}
+
+.vw-app .vw-advanced .vw-prompt-host {
+  flex: 0 1 540px !important;
+}
+
+.vw-app .vw-advanced .vw-prompt-label-host {
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.vw-prompt-label,
+.cds--label {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--cds-text-secondary);
+  cursor: help;
+  user-select: none;
+}
+
+.vw-app .vw-advanced .vw-status-host .st-bar {
+  padding-left: 3px;
+}
+
+/* ── Carbon Form Controls: Prompt Box, Dropdown, Button ────────── */
+
+.vw-prompt-box {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.vw-prompt-box input[type="text"],
+.vw-prompt-box textarea {
+  box-sizing: border-box !important;
+  height: var(--ctl-h) !important;
+  width: 100% !important;
+  font-family: var(--mono) !important;
+  font-size: var(--ctl-font) !important;
+  color: var(--cds-text-primary) !important;
+  background: var(--cds-field-02) !important;
+  border: 1px solid var(--cds-border-strong-01) !important;
+  border-radius: var(--ctl-r) !important;
+  padding: 0 10px !important;
+  box-shadow: none !important;
+  transition: outline 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.vw-prompt-box input[type="text"]:focus,
+.vw-prompt-box textarea:focus {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+  border-color: var(--cds-focus) !important;
+}
+
+/* YouTube URL box, in the header next to the title */
+.vw-topbar .vw-youtube-host {
+  flex: 0 1 20rem !important;
+  min-width: 8rem !important;
+}
+
+.vw-youtube-box {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.vw-youtube-box input[type="text"],
+.vw-youtube-box textarea {
+  box-sizing: border-box !important;
+  height: var(--ctl-h) !important;
+  width: 100% !important;
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  color: var(--cds-text-primary) !important;
+  background: var(--cds-field-02) !important;
+  border: 1px solid var(--cds-border-strong-01) !important;
+  border-radius: var(--ctl-r) !important;
+  padding: 0 10px !important;
+  box-shadow: none !important;
+}
+
+.vw-youtube-box input[type="text"]:focus,
+.vw-youtube-box textarea:focus {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+  border-color: var(--cds-focus) !important;
+}
+
+/* Busy: the URL cannot be resubmitted while a download or conversion runs */
+.vw-app:has(.st-busy) .vw-topbar .vw-youtube-btn-host,
+.vw-app:has(.st-busy) .vw-topbar .vw-restore-host {
+  display: none !important;
+}
+
+/* Model Dropdown */
+.vw-app .vw-topbar .vw-model-pick {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.vw-app .vw-topbar .vw-model-pick .wrap,
+.vw-app .vw-topbar .vw-model-pick .wrap-inner,
+.vw-app .vw-topbar .vw-model-pick .secondary-wrap {
+  height: var(--ctl-h) !important;
+  min-height: var(--ctl-h) !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.vw-app .vw-topbar .vw-model-pick input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: var(--ctl-h) !important;
+  padding: 0 24px 0 10px !important;
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  font-weight: 400 !important;
+  color: var(--cds-text-primary) !important;
+  background: var(--cds-field-02) !important;
+  border: 1px solid var(--cds-border-strong-01) !important;
+  border-radius: var(--ctl-r) !important;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.vw-app .vw-topbar .vw-model-pick:hover input {
+  border-color: #525252 !important;
+}
+
+.vw-app .vw-topbar .vw-model-pick input:focus {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: -2px !important;
+  border-color: var(--cds-focus) !important;
+}
+
+.vw-app .vw-topbar .vw-model-pick .icon-wrap,
+.vw-app .vw-topbar .vw-model-pick svg {
+  width: 12px !important;
+  height: 12px !important;
+  right: 8px !important;
+  color: var(--cds-text-secondary) !important;
+  fill: currentColor !important;
+}
+
+.vw-model-pick .options {
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  background: var(--cds-field-02) !important;
+  border: 1px solid var(--cds-border-subtle-01) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+  padding: 0 !important;
+}
+
+.vw-model-pick .options .item {
+  padding: 8px 12px !important;
+  color: var(--cds-text-primary) !important;
+  cursor: pointer;
+}
+
+.vw-model-pick .options .item:hover,
+.vw-model-pick .options .item.selected {
+  background: var(--cds-notification-background-info) !important;
+  color: var(--cds-interactive) !important;
+}
+
+/* Convert Button: Carbon Primary Button */
+.vw-app .vw-topbar button.vw-send:not(.vw-stop) {
+  box-sizing: border-box !important;
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: var(--ctl-h) !important;
+  min-height: var(--ctl-h) !important;
+  max-height: var(--ctl-h) !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  font-family: var(--sans) !important;
+  font-size: var(--ctl-font) !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--cds-text-on-color) !important;
+  background: var(--cds-interactive) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--ctl-r) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.vw-app .vw-topbar button.vw-send:not(.vw-stop):hover {
+  background: var(--cds-interactive-hover) !important;
+}
+
+.vw-app .vw-topbar button.vw-send:not(.vw-stop):active {
+  background: var(--cds-interactive-active) !important;
+}
+
+.vw-app .vw-topbar button.vw-send:not(.vw-stop):focus-visible {
+  outline: 2px solid var(--cds-focus) !important;
+  outline-offset: 2px !important;
+}
+
+.vw-app:not(:has(.vw-doc-name)) .vw-topbar button.vw-send:not(.vw-stop) {
+  color: var(--cds-text-placeholder) !important;
+  background: var(--cds-layer-accent-01) !important;
+  border-color: transparent !important;
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+.vw-app .vw-topbar button.vw-send:disabled,
+.vw-app .vw-topbar button.vw-send[disabled],
+.vw-app .vw-topbar button.vw-send.disabled {
+  opacity: 1 !important;
+  color: var(--cds-text-placeholder) !important;
+  background: var(--cds-layer-accent-01) !important;
+  border-color: transparent !important;
+  cursor: not-allowed;
+}
+
+/* ── Status Line & Carbon Spinner ──────────────────────────────── */
+
+.vw-docline {
+  flex: none !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  flex-wrap: nowrap !important;
+}
+
+.vw-docline:has(.st-bar),
+.vw-docline:has(.vw-doc-name) {
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.vw-status-host {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+.st-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  font: 400 12px var(--mono);
+  letter-spacing: 0.01em;
+  color: var(--cds-text-secondary);
+}
+
+.st-bar .st-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-busy {
+  color: var(--cds-text-primary);
+}
+
+.st-done {
+  color: var(--cds-support-success);
+}
+
+.st-error {
+  color: var(--cds-support-error);
+}
+
+/* Carbon Loading Spinner */
+.st-spinner,
+.cds--loading {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid var(--cds-interactive);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cds--spin 0.8s linear infinite;
+}
+
+.vw-doc-name {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+  padding: 6px 0 6px 16px;
+  font: 400 12px var(--mono);
+  color: var(--cds-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Carbon Inline Notification (Errors) ───────────────────────── */
+
+.vw-app .vw-docline:not(:has(.st-error)) {
+  display: none !important;
+}
+
+.vw-error-host {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.vw-app .vw-docline:has(.st-error) {
+  background: transparent;
+  border-bottom: none;
+}
+
+.vw-error-host .st-bar.st-error {
+  margin: 12px 16px;
+  padding: 12px 16px;
+  gap: 12px;
+  font: 400 14px/1.4 var(--sans);
+  color: var(--cds-text-primary);
+  background: var(--cds-notification-background-error);
+  border: 1px solid #ffb3b8;
+  border-left: 3px solid var(--cds-support-error);
+  border-radius: 0;
+}
+
+.vw-error-host .st-bar.st-error::before {
+  content: "✕";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  font: 600 11px/1 var(--sans);
+  color: #ffffff;
+  background: var(--cds-support-error);
+  border-radius: 50%;
+}
+
+.vw-error-host .st-bar.st-error .st-text {
+  white-space: normal;
+}
+
+/* ── Carbon Autocomplete Menu & Tag Palette ────────────────────── */
+
+.vw-tag-palette {
+  display: none !important;
+}
+
+.vw-topbar .vw-prompt-host {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.ac-menu {
+  position: absolute;
+  left: 0;
+  right: auto;
+  top: calc(100% + 4px);
+  z-index: 100;
+  width: min(30rem, 75vw);
+  max-height: min(24rem, calc(100vh - 6rem));
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--cds-layer-02);
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: 0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.ac-menu-builder {
+  width: min(38rem, 85vw);
+}
+
+.ac-menu[hidden] {
+  display: none;
+}
+
+.ac-menu-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.ac-menu-heading strong {
+  font: 600 13px var(--sans);
+  color: var(--cds-text-primary);
+}
+
+.ac-menu-heading span {
+  font: 400 11px var(--sans);
+  color: var(--cds-text-secondary);
+}
+
+.ac-builder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ac-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background-color 0.1s var(--ease);
+}
+
+.ac-item + .ac-item {
+  border-top: 1px solid var(--cds-border-subtle-01);
+}
+
+.ac-item:hover,
+.ac-item-active,
+.ac-item-selected {
+  background: var(--cds-notification-background-info);
+}
+
+.ac-builder-grid .ac-item {
+  min-width: 0;
+  border-top: 1px solid var(--cds-border-subtle-01);
+}
+
+.ac-builder-grid .ac-item:nth-child(odd) {
+  border-right: 1px solid var(--cds-border-subtle-01);
+}
+
+.ac-check {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font: 600 12px var(--mono);
+  color: var(--cds-interactive);
+}
+
+.ac-lit {
+  font: 500 11px var(--mono);
+  color: var(--cds-text-primary);
+  background: var(--cds-layer-01);
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: 0;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.ac-desc {
+  font: 400 12px var(--sans);
+  color: var(--cds-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ac-hint {
+  position: sticky;
+  bottom: 0;
+  padding: 6px 14px;
+  background: var(--cds-layer-01);
+  border-top: 1px solid var(--cds-border-subtle-01);
+  font: 400 11px var(--mono);
+  color: var(--cds-text-helper);
+}
+
+/* Carbon Tag Pills */
+.tag-pill,
+.cds--tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font: 500 11px var(--mono);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ── Carbon Download Overflow Menu ─────────────────────────────── */
+
+.vw-dl-list,
+.cds--overflow-menu-options {
+  position: fixed;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 0;
+  border: 1px solid var(--cds-border-subtle-01);
+  border-radius: 0;
+  background: var(--cds-layer-02);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.vw-dl-list[hidden] {
+  display: none;
+}
+
+.vw-dl-item,
+.cds--overflow-menu-options__btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 0;
+  font: 400 13px var(--sans);
+  color: var(--cds-text-primary);
+  text-decoration: none;
+  transition: background-color 0.1s var(--ease), color 0.1s var(--ease);
+}
+
+.vw-dl-item:hover,
+.vw-dl-item:focus-visible {
+  background: var(--cds-notification-background-info);
+  color: var(--cds-interactive);
+  outline: none;
+}
+
+.vw-dl-ext {
+  font: 400 11px var(--mono);
+  color: var(--cds-text-secondary);
+}
+
+/* ── Embedded DocLang Viewer ───────────────────────────────────── */
+
+.vw-viewer-host {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  min-height: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.vw-viewer-host > .html-container,
+.vw-viewer-host .prose {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  padding: 0 !important;
+}
+
+.vw-viewer-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 24rem;
+  border: 0;
+  border-top: 1px solid var(--cds-border-subtle-01);
+}
+
+.vw-offscreen {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
+
+/* ── Carbon Synchronized Media Player & Transcript ─────────────── */
+
+.vw-media-sync-view {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  height: calc(100vh - 48px);
+  min-height: 28rem;
+  background: var(--cds-layer-01);
+  border-top: 1px solid var(--cds-border-subtle-01);
+  overflow: hidden;
+}
+
+.vw-media-left-pane {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  background: #161616;
+  border-right: 1px solid var(--cds-border-subtle-01);
+  min-width: 0;
+}
+
+.vw-media-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #262626;
+  border-bottom: 1px solid #393939;
+}
+
+.vw-media-pane-title {
+  color: #f4f4f4;
+  font-weight: 500;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vw-media-player-wrapper {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #161616;
+  min-height: 0;
+}
+
+.vw-media-player-container {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vw-video-element {
+  width: 100%;
+  max-height: calc(100vh - 180px);
+  background: #000000;
+  border-radius: 0;
+  outline: none;
+}
+
+.vw-audio-container {
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px 16px;
+  background: #262626;
+  border: 1px solid #393939;
+}
+
+.vw-audio-element {
+  width: 100%;
+  max-width: 500px;
+  outline: none;
+}
+
+.vw-media-pane-footer {
+  padding: 8px 16px;
+  background: #262626;
+  border-top: 1px solid #393939;
+  color: #c6c6c6;
+  font-size: 12px;
+}
+
+.vw-transcript-right-pane {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  background: var(--cds-background);
+  min-width: 0;
+  height: 100%;
+}
+
+.vw-transcript-header {
+  padding: 12px 16px;
+  background: var(--cds-layer-01);
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+}
+
+.vw-transcript-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vw-transcript-title-row .cds--type-heading-01 {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--cds-text-primary);
+}
+
+.vw-transcript-scroll-area {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 8px 0;
+  scroll-behavior: smooth;
+}
+
+.vw-transcript-segment {
+  padding: 10px 16px;
+  border-left: 4px solid transparent;
+  border-bottom: 1px solid var(--cds-border-subtle-01);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+
+.vw-transcript-segment:hover {
+  background: var(--cds-layer-02);
+}
+
+.vw-transcript-segment.is-active {
+  background: var(--cds-notification-background-info) !important;
+  border-left-color: #4589ff !important;
+}
+
+.vw-transcript-segment.is-active .vw-segment-text {
+  color: #a6c8ff;
+  font-weight: 500;
+}
+
+.vw-segment-header {
+  margin-bottom: 4px;
+}
+
+.vw-segment-time {
+  cursor: pointer;
+}
+
+.vw-segment-text {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cds-text-primary);
+}
+
+.vw-transcript-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 16px;
+  gap: 12px;
+  color: var(--cds-text-secondary);
+}
+
+.vw-empty-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--cds-interactive);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cds--spin 0.8s linear infinite;
+}
+
+/* ── Responsive & Accessibility ────────────────────────────────── */
+
+@media (max-width: 60rem) {
+  html,
+  body {
+    height: auto;
+    overflow: auto;
+  }
+
+  .vw-shell {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-spinner,
+  .cds--loading {
+    animation: none;
+  }
+}

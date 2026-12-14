@@ -1,0 +1,11 @@
+#!/bin/sh
+# Hands any git hook other than pre-commit to the global hook of the same name (core.hooksPath in ~/.gitconfig or
+# /etc/gitconfig), as a local core.hooksPath would otherwise switch those hooks off. Does nothing without one.
+name="$(basename "$0")"
+global="$(git config --global --get core.hooksPath 2>/dev/null || true)"
+[ -n "$global" ] || global="$(git config --system --get core.hooksPath 2>/dev/null || true)"
+if [ -n "$global" ] && [ -x "$global/$name" ]; then
+    exec "$global/$name" "$@"
+fi
+# Hooks that read stdin must not swallow it silently when there is nothing to forward to.
+exit 0
